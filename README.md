@@ -1,41 +1,50 @@
-# Agentic Architecture
+# Two teams for solo software engineering
 
-Architecture 4.2 is a Codex workflow for solo developers who want help working through software problems while building their own engineering judgment. The developer makes the diagnosis and design decision, writes the code and tests, and verifies the result. Specialized agents trace execution, check evidence, propose alternatives and assess designs.
+This Codex package implements [I Designed an Agentic Architecture to Simulate Real-World Software Engineering Workflows](https://janmornt.github.io/blog/i-designed-an-agentic-architecture-to-simulate-real-world-software-engineering-workflows/). It includes the [article and both original diagrams](docs/source/article.md) for offline comparison.
 
-## How it works
+**You are the programmer.** The GitHub Team prepares a report. You choose a report, justify the design, implement and test the changes, and explain them before giving final approval. The Software Engineering Team helps you investigate, plan and review.
 
-1. **Investigate.** The Explorer traces the code to a key decision. You predict what happens and propose a check before seeing the complete trace. Bring in the Quality Engineer when a finding needs stronger evidence.
-2. **Propose.** Write your own solution first. The Solution Architect develops viable alternatives from the same requirements and evidence. The coordinator presents every option without a ranking.
-3. **Evaluate.** You and a separate Solution Reviewer assess every option, including yours, using the same criteria. The coordinator compares the two assessments after both are complete.
-4. **Decide and build.** You choose, revise, combine, test or defer. When you proceed, you write the regression test and fix, then verify the original scenario and an edge case.
-5. **Record what happened.** The coordinator drafts a decision note and a verification note. Use one GitHub issue or a local record to track the problem, choice, test results and commit. You decide when the issue is complete.
+## All nine agents
 
-## Agent roles
+Each name opens its TOML in [`.codex/agents/`](.codex/agents/). Roles shared across the two teams have separate instructions. The same Software Reviewer handles intake and final code review.
 
-| Role | Responsibility |
+| GitHub Team | Responsibility |
 | --- | --- |
-| Main Codex agent | Coordinates the work, preserves independent assessments and pauses for your decisions |
-| [Explorer](agents/explorer.toml) | Traces code and reveals the evidence in stages |
-| [Quality Engineer](agents/quality-engineer.toml) | Investigates defects and distinguishes observed results from hypotheses |
-| [Solution Architect](agents/solution-architect.toml) | Develops viable design alternatives |
-| [Solution Reviewer](agents/solution-reviewer.toml) | Evaluates every proposal against the same requirements |
-| [Issue Reporter](agents/issue-reporter.toml) | Deduplicates and publishes eligible findings through the explicit `review-github` workflow |
+| [QA Engineer](.codex/agents/github-qa-engineer.toml) | Reproduce a reported issue, validate each proposal separately, or analyse feature requirements. |
+| [Analyst](.codex/agents/github-analyst.toml) | Trace the root cause and send the same evidence to both authors. |
+| [Solution Architect](.codex/agents/github-solution-architect.toml) | Propose a technical fix independently of your proposed fix. |
 
-Guided work stays private by default. An explicit `review-github` request on a confirmed repository runs a separate workflow for publishing findings. It ends with issue documentation.
+| Software Engineering Team | Responsibility |
+| --- | --- |
+| [Quality Engineer](.codex/agents/software-quality-engineer.toml) | Check the evidence and test results supplied with the selected report. |
+| [Reviewer](.codex/agents/software-reviewer.toml) | Clarify the request at intake and inspect your code, tests and new findings after QA review. |
+| [Analyst](.codex/agents/software-analyst.toml) | Investigate evidence and recheck the cause when you encounter a contradiction. |
+| [Solution Architect](.codex/agents/software-solution-architect.toml) | Offer a revised proposal and an alternative for you to compare. |
+| [Planner](.codex/agents/software-planner.toml) | Break your chosen solution into technical tasks, assign them to you and clarify them. |
+| [QA Reviewer](.codex/agents/software-qa-reviewer.toml) | Verify the results of your submitted changes and check for regressions. |
 
-## Try it in Codex
+## Set up a project
 
-Open this repository as a Codex workspace. The workflow lives in [AGENTS.md](AGENTS.md). The `.codex/agents` link points to the role files in [agents/](agents/).
+1. Extract the ZIP into a separate folder. Open the folder to see [AGENTS.md](AGENTS.md), the [implementation plan](IMPLEMENTATION_PLAN.md) and the nine agent files inside `.codex/agents/`.
+2. To use it in a project, place the nine TOMLs in the project's `.codex/agents/`. Include the `docs/` directory for the forms and source article. Merge the workflow from `AGENTS.md` with any existing project rules. Preserve unrelated instructions and avoid overwriting your project's README.
+3. Open a fresh Codex session in the project. Check the available role names against the table above. These roles inherit the session's model and run read-only. The main session coordinates the handoffs. The files do not start background processes, install global agents or publish issues.
 
-> Walk me through a bug or feature using Architecture 4.2. Show me the relevant execution path and pause for my prediction. Let me propose a solution and assess every option before revealing the Solution Reviewer’s assessment.
+## Start a conversation
 
-To use the workflow in another project, merge the relevant instructions into its `AGENTS.md` and put the role files in its `.codex/agents/` directory.
+**Investigate a bug**
 
-## Design notes
+> GitHub Team, investigate this issue. I expected [behaviour]. I observed [result]. I can reproduce it by [steps]. After the Analyst shares the evidence, wait for my own solution.
 
-- [Solo workflow and flowcharts](research/architectures/04-independent-review.md)
-- [Independent assessment worksheet](research/architectures/dual-review.md)
-- [GitHub issue and verification templates](research/architectures/04-github-templates.md)
-- [Comparison with ChiefGyk3D’s architecture](research/chiefgyk3d-comparison.md)
+**Prepare a feature report**
 
-The role separation and issue tracking draw on [ChiefGyk3D’s agent roles](https://github.com/ChiefGyk3D/department-of-internal-arguments) and [SAFO playbook](https://github.com/ChiefGyk3D/scrum-around-and-find-out).
+> GitHub Team, prepare an implementation report for [feature]. [Users] should be able to [expected behaviour]. My priority is [priority]. Tell me which cases I missed.
+
+**Work on a report**
+
+> Software Engineering Team, I choose [report]. Have the Reviewer check it with the Quality Engineer and Analyst. Stop for my decisions. I’ll write the code and tests.
+
+**Submit your changes**
+
+> I’ve implemented [tasks] at [revision]. Here’s the diff and what I tested [results]. Send it to the QA Reviewer, then the Reviewer. Return any changes to me. Wait for me to explain the changes and approve the next action.
+
+For an unaided practice session, ask the coordinator to pause assistance and leave the problem with you.
